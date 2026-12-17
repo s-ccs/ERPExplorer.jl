@@ -98,3 +98,19 @@ test('small notebook containers retain styles, accessible charts and numeric cha
   }
   await page.screenshot({path: 'test-results/medium-container.png', fullPage: true});
 });
+
+test('settings card does not cover the channel topoplot', async ({page}) => {
+  await ready(page);
+  const root = page.getByTestId('erp-explorer');
+  await root.evaluate(el => { el.style.height = '600px'; });
+  await expect.poll(() => page.evaluate(() => {
+    const topo = document.querySelector('[data-testid="channel-topoplot"]');
+    const sidebar = document.querySelector('[data-testid="sidebar"]');
+    const box = topo.getBoundingClientRect();
+    let covered = 0;
+    for (const fx of [0.2, 0.5, 0.8]) for (const dy of [6, 30, 60]) {
+      if (sidebar.contains(document.elementFromPoint(box.left + fx * box.width, box.top + dy))) covered++;
+    }
+    return covered;
+  })).toBe(0);
+});
