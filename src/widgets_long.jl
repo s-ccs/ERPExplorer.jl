@@ -240,9 +240,10 @@ function topoplot_widget(positions, channel_chosen; size = ())
         colorrange = colorrange,
         colormap = colormap,
         interpolation = TopoPlots.NullInterpolator(),
-        figure = (; size = size),
-        axis = (; xzoomlock = true, yzoomlock = true, xrectzoom = false, yrectzoom = false),
-        label_scatter = (; strokecolor = :black, strokewidth = 1.0, markersize = 20.0),
+        figure = (; size = size, figure_padding = 4),
+        axis = (; aspect = DataAspect(), xzoomlock = true, yzoomlock = true, xrectzoom = false, yrectzoom = false),
+        # dense montages need smaller markers to stay clickable when the head is scaled down
+        label_scatter = (; strokecolor = :black, strokewidth = 1.0, markersize = n_positions > 32 ? 11.0 : 20.0),
     )
 
     on(events(topo_widget).mousebutton) do event

@@ -38,6 +38,16 @@ test('raw slider values survive formatting, dragging and reload', async ({page})
   await expect(page.getByTestId('state-range')).toHaveText('1000.0,1001.0');
 });
 
+test('channel topoplot fits inside its card', async ({page}) => {
+  await ready(page);
+  await page.getByTestId('erp-explorer').evaluate(el => { el.style.height = '600px'; });
+  await expect.poll(() => page.getByTestId('channel-topoplot').evaluate(cell => {
+    const canvas = cell.querySelector('canvas').getBoundingClientRect();
+    const box = cell.getBoundingClientRect();
+    return canvas.bottom <= box.bottom + 1 && canvas.right <= box.right + 1;
+  })).toBe(true);
+});
+
 test('production event, channel, layers and series controls update together', async ({page}) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
