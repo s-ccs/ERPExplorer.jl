@@ -350,23 +350,19 @@ function update_grid(
     end
 
     # Continuous terms:
-    # if one is active, color lines by that continuous term.
-    # when categorical color is also active, use an alternate scale name (`:color2`) so both
-    # categorical and continuous color encodings can coexist without colliding. If the user
-    # hides lines, a marker-only continuous view can still use the normal color aesthetic.
+    # if one is active, color lines and markers by that continuous term.
+    # When categorical color is also active, markers keep the categorical color and lines use
+    # an alternate scale name (`:color2`) so both encodings can coexist without colliding.
     active_cont = filter(cont -> get(cont_active, cont, false), continuous_terms)
     has_cont = !isempty(active_cont)
     continuous_colorrange = nothing
     if has_cont
         cont_term = first(active_cont)
-        if layer_visibility.show_lines
-            if cat_color !== nothing
-                line_aes[:color] = cont_term => AlgebraOfGraphics.scale(:color2)
-            else
-                line_aes[:color] = cont_term
-            end
-        elseif cat_color === nothing
+        if cat_color === nothing
+            line_aes[:color] = cont_term
             scatter_aes[:color] = cont_term
+        elseif layer_visibility.show_lines
+            line_aes[:color] = cont_term => AlgebraOfGraphics.scale(:color2)
         end
     elseif cat_color !== nothing
         line_aes[:color] = cat_color => string(cat_color)

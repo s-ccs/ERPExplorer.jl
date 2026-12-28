@@ -363,3 +363,40 @@ end
     )
     @test !isnothing(grid)
 end
+
+@testset "Markers use the continuous line colors" begin
+    variables = ERPExplorer.extract_variables(model)
+    formula_values = [k => ERPExplorer.value_range(v) for (k, v) in variables]
+    var_types = map(x -> x[2][3], variables)
+    var_names = first.(variables)
+    categorical_terms = var_names[var_types .== :CategoricalTerm]
+    continuous_terms = var_names[ERPExplorer.is_continuous_like.(var_types)]
+    mapping = Dict{Symbol,Any}(:color => :none, :marker => :none, :linestyle => :none,
+        :col => :none, :row => :none, :show_lines => true, :show_markers => true)
+
+    yhats = effects(Dict(:luminance => [0.0, 50.0, 100.0]), model)
+    filter!(row -> row.channel == 1, yhats)
+    grid = ERPExplorer.update_grid(
+        (data = yhats, active_terms = Set([:luminance])),
+        formula_values,
+        categorical_terms,
+        continuous_terms,
+        mapping,
+    )
+
+    #Collect the plot specs of every Axis in the (nested) layout
+    plots = []
+    pending = Any[grid]
+    while !isempty(pending)
+        spec = pop!(pending)
+        if spec isa ERPExplorer.Makie.GridLayoutSpec
+            append!(pending, last.(spec.content))
+        elseif spec isa ERPExplorer.Makie.BlockSpec && spec.type == :Axis
+            append!(plots, spec.plots)
+        end
+    end
+    line_colors = only(filter(p -> p.type == :Lines, plots)).kwargs[:color]
+    marker_colors = only(filter(p -> p.type == :Scatter, plots)).kwargs[:color]
+    @test length(unique(marker_colors)) == 3
+    @test marker_colors == line_colors
+end
