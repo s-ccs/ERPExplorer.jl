@@ -68,6 +68,8 @@ function build_dashboard(session,
     end
     channel_dom = Row(DOM.div("channel:"), DOM.div(channel_select; var"data-testid" = "channel-select"); align_items = "center", gap = "8px")
     selected_positions = Observable{Any}(nothing; ignore_equal_values = true)
+    # Scale the head to its card, like the ERP figure (a fixed-size canvas gets clipped).
+    fit_to_parent(widget) = WGLMakie.WithConfig(widget; resize_to = :parent)
     channel_topo_widget = nothing
     channel_topoplot_available = true
     topo_extent = min(280, max(220, Int(round(min(size...) * 0.46))))
@@ -83,13 +85,13 @@ function build_dashboard(session,
         topo_select = Dropdown(pos_keys; index = 1)
         selected_positions[] = pos_sets[pos_keys[1]]
         topo_widget_obs = Observable{Any}(
-            topoplot_widget(selected_positions[], channel_chosen; size = topo_size),
+            fit_to_parent(topoplot_widget(selected_positions[], channel_chosen; size = topo_size)),
         )
         on(session, topo_select.value) do key
             channel_chosen[] = 1
             selected_positions[] = pos_sets[key]
             topo_widget_obs[] =
-                topoplot_widget(selected_positions[], channel_chosen; size = topo_size)
+                fit_to_parent(topoplot_widget(selected_positions[], channel_chosen; size = topo_size))
         end
         channel_topo_widget = Col(
             Row(DOM.div("Topoplot:"), topo_select, align_items = "center"),
@@ -100,7 +102,7 @@ function build_dashboard(session,
         channel_topo_widget = DOM.div()
     else
         selected_positions[] = positions
-        channel_topo_widget = topoplot_widget(positions, channel_chosen; size = topo_size)
+        channel_topo_widget = fit_to_parent(topoplot_widget(positions, channel_chosen; size = topo_size))
     end
     # Create Observable DataFrame with predicted values (yhats) of the model.
     ERP_effects = get_ERP_effects(model, formula_toggle; session, on_effects = elapsed -> begin
