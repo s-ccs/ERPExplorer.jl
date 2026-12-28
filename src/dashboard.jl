@@ -427,7 +427,7 @@ function build_dashboard(session,
         height = "100%",
         style = Styles(
             card_style,
-            "overflow" => "visible",
+            "overflow" => "auto",
             "position" => "relative",
             "z-index" => 15,
         ),
@@ -464,7 +464,7 @@ function build_dashboard(session,
     end
     sidebar_style = lift(panel_visibility) do visible
         if visible.show_erp || visible.show_series
-            return "grid-area: sidebar; min-width: 0; min-height: 0; overflow: visible; display: block; position: relative; z-index: 15;"
+            return "grid-area: sidebar; min-width: 0; min-height: 0; overflow: hidden; display: block; position: relative; z-index: 15;"
         end
         return dashboard_panel_style("sidebar", false)
     end

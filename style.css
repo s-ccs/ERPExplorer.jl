@@ -17,7 +17,7 @@
 }
 .erp-view-both { grid-template-rows: auto minmax(220px, 4fr) minmax(240px, 3fr); grid-template-areas: 'header header' 'content sidebar' 'series topo'; }
 .erp-view-both.without-topo { grid-template-areas: 'header header' 'content sidebar' 'series sidebar'; }
-.erp-view-erp { grid-template-rows: auto minmax(140px, 1fr) minmax(220px, 1fr); grid-template-areas: 'header header' 'content sidebar' 'content topo'; }
+.erp-view-erp { grid-template-rows: auto minmax(140px, max-content) minmax(220px, 1fr); grid-template-areas: 'header header' 'content sidebar' 'content topo'; }
 .erp-view-erp.without-topo { grid-template-rows: auto minmax(240px, 1fr); grid-template-areas: 'header header' 'content sidebar'; }
 .erp-view-series { grid-template-rows: auto minmax(260px, 1fr); grid-template-areas: 'header header' 'series sidebar'; }
 .erp-formula { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
@@ -49,3 +49,7 @@
 
 .erp-sidebar div { min-width: 0; max-width: 100%; }
 .erp-sidebar select { min-width: 0; width: 100%; max-width: 100%; }
+.erp-explorer .erp-sidebar { gap: 4px; }
+.erp-explorer .erp-sidebar > div { gap: 4px; }
+.erp-explorer .erp-sidebar select { margin: 1px 0; padding: 2px 8px; }
+.erp-explorer .erp-sidebar input[type="checkbox"] { margin: 2px 4px; }
